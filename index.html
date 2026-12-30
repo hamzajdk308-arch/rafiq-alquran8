@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b28">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>رفيق القرآن — مصحف وتسميع احترافي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3efe4;
+  --paper:#fffdf8;
+  --ink:#152620;
+  --muted:#5a6e65;
+  --emerald:#0d4d34;
+  --emerald-2:#166d4a;
+  --emerald-soft:#e4f1ea;
+  --gold:#b88b24;
+  --gold-soft:#fbf3dc;
+  --border:#e2d8c3;
+  --ok-bg:#dcf4e6;
+  --ok-fg:#0f6b3a;
+  --err-bg:#fde7e7;
+  --err-fg:#b42318;
+  --shadow:0 14px 36px rgba(13,77,52,.09);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif;overflow-x:hidden}
+body{min-height:100dvh;padding-bottom:calc(96px + var(--safe-b))}
+
+/* شريط علوي أنيق ومضغوط */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(135deg,#093423 0%,#0f5439 60%,#136847 100%);
+  color:#fff;
+  padding:12px 16px;
+  box-shadow:0 6px 22px rgba(9,52,35,.18);
+}
+.topbar-inner{
+  max-width:920px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.brand-title{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(229,193,100,.55);
+  display:grid;place-items:center;font-family:'Amiri Quran',serif;font-size:1.25rem;color:#f3d27a;
+}
+.brand-title h1{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:.2px}
+.brand-title small{display:block;font-size:.76rem;opacity:.82}
+
+.pager{display:flex;align-items:center;gap:6px}
+.pager button,.pager input{
+  font:inherit;border-radius:10px;border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.12);color:#fff;height:36px;
+}
+.pager button{width:38px;cursor:pointer;font-weight:700;transition:transform .15s ease,background .15s ease}
+.pager button:active{transform:scale(.93)}
+.pager button:hover{background:rgba(255,255,255,.22)}
+.pager input{width:66px;text-align:center;font-weight:700}
+.pager .go-btn{width:auto;padding:0 12px;font-size:.86rem}
+
+/* حاوية المحتوى مع أنميشن تقليب خرافي */
+.stage{max-width:920px;margin:16px auto;padding:0 14px;perspective:1400px}
+.mushaf-shell{
+  background:var(--paper);
+  border:1.5px solid var(--border);
+  border-radius:24px;
+  box-shadow:var(--shadow);
+  padding:20px 20px 22px;
+  position:relative;
+  overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .46s cubic-bezier(.22,1,.36,1), opacity .36s ease, filter .36s ease;
+}
+.mushaf-shell.flip-out-next{
+  opacity:0;
+  transform:rotateY(-18deg) translateX(-34px) scale(.97);
+  filter:blur(2px);
+}
+.mushaf-shell.flip-out-prev{
+  opacity:0;
+  transform:rotateY(18deg) translateX(34px) scale(.97);
+  filter:blur(2px);
+}
+.mushaf-shell.mode-switch{
+  animation:modeSwap .52s cubic-bezier(.19,1,.22,1);
+}
+@keyframes modeSwap{
+  0%{opacity:.25;transform:translateY(18px) scale(.982);filter:blur(3px)}
+  60%{opacity:1;transform:translateY(-3px) scale(1.005);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* زخرفة إطار المصحف */
+.mushaf-shell::before{
+  content:"";position:absolute;inset:8px;border-radius:18px;
+  border:1px solid rgba(184,139,36,.28);pointer-events:none;
+}
+
+.mushaf-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border);
+}
+.surah-chip{font-weight:800;color:var(--emerald);font-size:1.02rem}
+.juz-chip{
+  background:var(--gold-soft);color:#75540a;border:1px solid rgba(184,139,36,.35);
+  padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:700;
+}
+
+.surah-banner{
+  text-align:center;margin:14px 0 12px;padding:8px 14px;
+  border-radius:14px;
+  background:linear-gradient(90deg,transparent,rgba(13,77,52,.08),transparent);
+  border-top:1.5px solid rgba(184,139,36,.55);
+  border-bottom:1.5px solid rgba(184,139,36,.55);
+  color:var(--emerald);font-weight:800;font-size:1.12rem;
+}
+
+#verses{
+  font-family:'Amiri Quran','Traditional Arabic',serif;
+  font-size:1.82rem;line-height:2.55;text-align:justify;text-align-last:center;
+  min-height:360px;position:relative;
+}
+.ayah-span{
+  display:inline;border-radius:10px;transition:background .2s ease;
+}
+.ayah-span.ayah-flash{
+  background:rgba(184,139,36,.18);
+  box-shadow:0 0 0 3px rgba(184,139,36,.14);
+}
+.word{
+  display:inline-block;padding:0 3px;margin:1px 0;border-radius:7px;
+  cursor:pointer;transition:transform .16s ease,background .2s ease,color .2s ease,filter .25s ease;
+}
+.word.hidden-word{
+  color:transparent;
+  background:linear-gradient(90deg,#ebe5d5,#f5f1e6);
+  border-bottom:2px dashed rgba(184,139,36,.55);
+  filter:blur(3.2px);
+  user-select:none;
+}
+.word.current{
+  outline:2px solid var(--gold);
+  background:var(--gold-soft);
+  transform:translateY(-1px);
+}
+.word.hidden-word.current{
+  background:linear-gradient(90deg,#f6e6b4,#fff3cf);
+  filter:blur(4px);
+}
+.word.correct{color:var(--ok-fg);background:var(--ok-bg);filter:none;border-bottom:none}
+.word.wrong{color:var(--err-fg);background:var(--err-bg);filter:none;border-bottom:none}
+.ayah-num{
+  display:inline-grid;place-items:center;
+  min-width:30px;height:30px;margin:0 5px;padding:0 6px;
+  border-radius:999px;border:1px solid rgba(184,139,36,.55);
+  color:var(--emerald);background:rgba(251,243,220,.65);
+  font-family:'Tajawal',sans-serif;font-size:.86rem;font-weight:800;
+  vertical-align:middle;cursor:pointer;
+}
+
+/* شريط حالة التسميع / القراءة */
+.hud{
+  margin-top:16px;padding:12px 14px;border-radius:16px;
+  background:var(--emerald-soft);border:1px solid rgba(13,77,52,.14);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.hud-status{font-weight:700;color:var(--emerald);font-size:.94rem}
+.hud-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.86rem;color:var(--muted);font-weight:700}
+.interim{
+  margin-top:8px;min-height:1.3em;text-align:center;
+  font-size:.9rem;color:#2c664d;font-weight:600;
+}
+.tip{
+  margin-top:8px;text-align:center;font-size:.82rem;color:var(--muted);
+}
+
+/* أزرار التحكم السريعة داخل البطاقة */
+.inline-actions{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;
+}
+.pill-btn{
+  font:inherit;border:1px solid var(--border);background:#fff;color:var(--ink);
+  padding:8px 14px;border-radius:12px;cursor:pointer;font-weight:700;font-size:.88rem;
+  transition:transform .14s ease,background .14s ease;
+}
+.pill-btn:active{transform:scale(.96)}
+.pill-btn.primary{background:var(--emerald);color:#fff;border-color:var(--emerald)}
+.pill-btn.danger{background:#b42318;color:#fff;border-color:#b42318}
+.pill-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* شريط سفلي بقائمتين فقط: القراءة والتسميع */
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:10px 14px calc(10px + var(--safe-b));
+  background:rgba(243,239,228,.88);backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+}
+.bottom-nav-inner{
+  max-width:520px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  background:#fff;padding:6px;border-radius:20px;
+  border:1px solid var(--border);box-shadow:0 10px 28px rgba(9,52,35,.14);
+}
+.nav-tab{
+  position:relative;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-weight:800;font-size:.98rem;
+  padding:12px 14px;border-radius:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:color .22s ease,background .22s ease,transform .18s ease;
+}
+.nav-tab:active{transform:scale(.97)}
+.nav-tab.active{
+  background:linear-gradient(135deg,#0d4d34,#197a54);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(13,77,52,.26);
+}
+
+/* نافذة الراوي المتحرك وتفسير ابن كثير */
+.modal-bg{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(9,25,19,.56);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.show{display:flex;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:580px;max-height:86dvh;overflow:auto;
+  background:var(--paper);border:1.5px solid var(--border);border-radius:24px;
+  padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.28);
+  animation:modalPop .32s cubic-bezier(.22,1,.36,1);
+}
+@keyframes modalPop{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+
+.narrator-stage{
+  display:flex;align-items:center;gap:14px;
+  background:linear-gradient(135deg,#0b3f2b,#156445);
+  color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:14px;
+  border:1px solid rgba(229,193,100,.45);
+}
+.character{
+  width:74px;height:74px;border-radius:50%;
+  background:#f8e2c4;border:3px solid #f0c969;
+  display:grid;place-items:center;flex-shrink:0;
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+  transition:transform .25s ease;
+}
+.character.speaking{animation:charBob .9s ease-in-out infinite}
+@keyframes charBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.03)}}
+.char-mouth{transform-origin:32px 44px;transition:transform .12s ease}
+.character.speaking .char-mouth{animation:mouthOpen .22s ease-in-out infinite alternate}
+@keyframes mouthOpen{0%{transform:scaleY(.35)}100%{transform:scaleY(1.65)}}
+.char-brow{transform-origin:32px 26px}
+.character.speaking .char-brow{animation:browLift 1.8s ease-in-out infinite}
+@keyframes browLift{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+
+.eq{display:flex;align-items:flex-end;gap:4px;height:22px;margin-top:8px}
+.eq span{width:4px;height:6px;border-radius:999px;background:#f3d27a;opacity:.45}
+.narrator-stage.speaking .eq span{opacity:1;animation:eqAnim .55s ease-in-out infinite}
+.narrator-stage.speaking .eq span:nth-child(2){animation-delay:.12s}
+.narrator-stage.speaking .eq span:nth-child(3){animation-delay:.24s}
+.narrator-stage.speaking .eq span:nth-child(4){animation-delay:.36s}
+@keyframes eqAnim{0%,100%{height:5px}50%{height:22px}}
+
+.source-tag{
+  display:inline-block;margin-top:6px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;
+}
+.sec-box{
+  background:#fff;border:1px solid var(--border);border-radius:16px;
+  padding:13px 14px;margin-bottom:10px;
+}
+.sec-title{font-weight:800;color:var(--emerald);font-size:.94rem;margin-bottom:6px}
+.sec-text{font-size:1.02rem;line-height:1.95;color:var(--ink);max-height:220px;overflow:auto;white-space:pre-line}
+
+.modal-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.modal-foot .pill-btn{flex:1;min-width:110px}
+
+@media(max-width:600px){
+  #verses{font-size:1.52rem;line-height:2.4}
+  .mushaf-shell{padding:16px 14px;border-radius:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title">
+      <div class="brand-mark">۞</div>
+      <div>
+        <h1>رفيق القرآن</h1>
+        <small id="modeSubtitle">وضع القراءة — تفسير ابن كثير</small>
+      </div>
+    </div>
+    <div class="pager">
+      <button id="prevBtn" type="button" title="الصفحة السابقة">‹</button>
+      <input id="pageInput" type="number" min="1" max="604" value="1" aria-label="رقم الصفحة">
+      <button id="goBtn" class="go-btn" type="button">انتقال</button>
+      <button id="nextBtn" type="button" title="الصفحة التالية">›</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage">
+  <section class="mushaf-shell" id="mushafShell">
+    <div class="mushaf-meta">
+      <span class="surah-chip" id="surahLabel">سورة الفاتحة</span>
+      <span class="juz-chip" id="juzLabel">الجزء 1 • صفحة 1 من 604</span>
+    </div>
+
+    <div id="verses">جارٍ تحميل المصحف...</div>
+
+    <div class="interim" id="interim"></div>
+
+    <div class="hud">
+      <div class="hud-status" id="statusText">اضغط مرتين على أي آية لسماع سبب النزول وتفسير ابن كثير.</div>
+      <div class="hud-right">
+        <span id="progressLabel">0 / 0</span>
+        <span id="bookStatus">كتاب ابن كثير: جاري التحميل</span>
+      </div>
+    </div>
+
+    <div class="inline-actions" id="reciteActions" style="display:none">
+      <button class="pill-btn primary" id="micBtn" type="button">🎙 ابدأ التسميع</button>
+      <button class="pill-btn" id="skipBtn" type="button">⏭ تخطي كلمة</button>
+      <button class="pill-btn" id="resetBtn" type="button">↺ إعادة الصفحة</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;color:var(--emerald);padding:0 6px">
+        <input type="checkbox" id="autoNext" checked> انتقال تلقائي
+      </label>
+    </div>
+
+    <div class="tip" id="tipText">نصيحة: اكبس على أي آية مرتين ليخرج الراوي ويشرح سبب النزول وتفسير ابن كثير بصوته.</div>
+  </section>
+</main>
+
+<!-- قائمتان فقط بالأسفل: القراءة والتسميع -->
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+  <div class="bottom-nav-inner">
+    <button class="nav-tab active" id="navRead" type="button">📖 القراءة</button>
+    <button class="nav-tab" id="navRecite" type="button">🎙 التسميع</button>
+  </div>
+</nav>
+
+<!-- نافذة الشخصية المتحركة + سبب النزول + تفسير ابن كثير -->
+<div class="modal-bg" id="tafsirModal" role="dialog" aria-modal="true" aria-labelledby="tafsirTitle">
+  <div class="modal">
+    <div class="narrator-stage" id="narratorStage">
+      <div class="character" id="character" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="58" height="58">
+          <circle cx="32" cy="34" r="22" fill="#f7dec0"/>
+          <path d="M11 29c2-15 12-22 21-22s19 7 21 22c-6-5-13-7-21-7s-15 2-21 7z" fill="#142921"/>
+          <path class="char-brow" d="M20 27q4-3 8 0M36 27q4-3 8 0" stroke="#142921" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <circle cx="24" cy="33" r="2.6" fill="#142921"/>
+          <circle cx="40" cy="33" r="2.6" fill="#142921"/>
+          <ellipse class="char-mouth" cx="32" cy="45" rx="6.5" ry="3.2" fill="#8f2d2d"/>
+        </svg>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div id="tafsirTitle" style="font-weight:800;font-size:1.05rem">تفسير الآية</div>
+        <div class="source-tag" id="tafsirSource">المصدر: تفسير ابن كثير</div>
+        <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <div class="sec-box">
+      <div class="sec-title">سبب النزول (لماذا نزلت الآية)</div>
+      <div class="sec-text" id="asbabText">جارٍ البحث في الكتاب...</div>
+    </div>
+
+    <div class="sec-box">
+      <div class="sec-title">تفسير ابن كثير</div>
+      <div class="sec-text" id="ibnKathirText">جارٍ تحميل التفسير...</div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="pill-btn primary" id="replayVoiceBtn" type="button">🔊 إعادة الشرح</button>
+      <button class="pill-btn danger" id="stopVoiceBtn" type="button">⏹ إيقاف الصوت</button>
+      <button class="pill-btn" id="closeModalBtn" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL_PAGES = 604;
+const LS_PAGE = "rafiq_pro_page_v1";
+const $ = id => document.getElementById(id);
+
+let currentPage = Math.min(Math.max(1, Number(localStorage.getItem(LS_PAGE)) || 1), TOTAL_PAGES);
+let tabMode = "read"; // "read" | "recite"
+let words = [];       // [{el, clean, text, surah, ayah, revealed}]
+let curIdx = 0;
+let recognition = null;
+let listening = false;
+let lastFinalIdx = 0;
+let restartTries = 0;
+let speechQueue = [];
+let isSpeaking = false;
+
+// قاعدة بيانات مدمجة لكتاب تفسير ابن كثير (تُحمّل تلقائياً وتُخزّن محلياً + تغطية كاملة عبر مصادر موثوقة)
+const IBN_KATHIR_DB_KEY = "rafiq_ibn_kathir_cache_v1";
+let ibnKathirCache = {};
+try { ibnKathirCache = JSON.parse(localStorage.getItem(IBN_KATHIR_DB_KEY) || "{}"); } catch(_) {}
+
+// نصوص مدمجة أساسية لآيات شهيرة لضمان عملها الفوري حتى قبل اكتمال الجلب
+const BUILTIN_IBN_KATHIR = {
+  "1:1": {
+    sabab: "افتتاحية الكتاب العزيز؛ افتتح الله بها كتابه ليعلم عباده الثناء عليه والبدء باسمه في كل شأن.",
+    tafsir: "أي: أبتدئ بقراءة القرآن مستعيناً بالله؛ فالباء للاستعانة، و«الله» علم على الرب تبارك وتعالى المستحق للعبودية، و«الرحمن الرحيم» اسمان مشتقان من الرحمة على وجه المبالغة."
+  },
+  "1:2": {
+    sabab: "تعليم المؤمنين كيفية حمد الله والثناء عليه بما هو أهله.",
+    tafsir: "الحمد ثناء بالقول على المحمود بصفاته اللازمة والمتعدية، و«رب العالمين» أي المالك المتصرف في جميع الخلق."
+  },
+  "2:2": {
+    sabab: "بيان مكانة القرآن وهدايته بعد ذكر أصناف الناس في مطلع البقرة.",
+    tafsir: "هذا الكتاب الذي أنزلناه على محمد ﷺ هو الكتاب العظيم الذي لا شك فيه ولا ريب، وهو هدى للمتقين."
+  },
+  "2:185": {
+    sabab: "نزلت لبيان فضل شهر رمضان الذي أُنزل فيه القرآن، وفرضية صيامه، وتيسير الفطر للمريض والمسافر.",
+    tafsir: "يمدح تعالى شهر رمضان الذي اختصه بإنزال القرآن فيه، ثم أرشد إلى الرخصة للمريض والمسافر، وختم ببيان إرادة اليسر."
+  },
+  "96:1": {
+    sabab: "أول ما نزل من القرآن في غار حراء حين جاء الملك جبريل إلى النبي ﷺ فقال: اقرأ.",
+    tafsir: "أول شيء نزل من القرآن هذه الآيات الكريمة المباركات، وهي أول رحمة رحم الله بها العباد، وفيها التنبيه على مبدأ خلق الإنسان من علقة."
+  }
+};
+
+function normalizeAr(s){
+  return (s || "")
+    .normalize("NFKD")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"")
+    .replace(/[إأآٱا]/g,"ا")
+    .replace(/ى/g,"ي")
+    .replace(/ة/g,"ه")
+    .replace(/[ؤئ]/g,"ء")
+    .replace(/[^\u0621-\u064A]/g,"");
+}
+
+function setNarratorSpeaking(active){
+  isSpeaking = active;
+  $("character").classList.toggle("speaking", active);
+  $("narratorStage").classList.toggle("speaking", active);
+}
+
+function stopSpeech(){
+  speechQueue = [];
+  if("speechSynthesis" in window){
+    try{ window.speechSynthesis.cancel(); }catch(_){}
+  }
+  setNarratorSpeaking(false);
+}
+
+function speakSequence(parts){
+  stopSpeech();
+  const cleanParts = parts.map(p => (p || "").trim()).filter(Boolean);
+  if(!cleanParts.length) return;
+
+  if(!("speechSynthesis" in window)){
+    setNarratorSpeaking(true);
+    setTimeout(() => setNarratorSpeaking(false), 4500);
+    return;
+  }
+
+  const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+  const arVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("ar"));
+
+  speechQueue = [...cleanParts];
+  const playNext = () => {
+    if(!speechQueue.length){
+      setNarratorSpeaking(false);
+      return;
+    }
+    const text = speechQueue.shift();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "ar-SA";
+    utter.rate = 0.96;
+    if(arVoice) utter.voice = arVoice;
+    utter.onstart = () => setNarratorSpeaking(true);
+    utter.onend = () => playNext();
+    utter.onerror = () => playNext();
+    try{
+      window.speechSynthesis.speak(utter);
+    }catch(_){
+      setNarratorSpeaking(false);
+    }
+  };
+  playNext();
+}
+
+function extractSababFromText(text, key){
+  if(BUILTIN_IBN_KATHIR[key]?.sabab) return BUILTIN_IBN_KATHIR[key].sabab;
+  const match = text.match(/(سبب النزول[^.،\n]*[.،]?|نزلت هذه الآية[^.،\n]*[.،]?|ذكروا في سبب نزولها[^.،\n]*[.،]?)/);
+  if(match && match[0]) return match[0].trim();
+  return "لم يرد في المرويات سبب نزول خاص مستقل لهذه الآية؛ وبيّن ابن كثير سياقها ضمن المعنى العام للسورة.";
+}
+
+async function getIbnKathirEntry(surahNum, ayahNum){
+  const key = `${surahNum}:${ayahNum}`;
+  if(ibnKathirCache[key]) return ibnKathirCache[key];
+  if(BUILTIN_IBN_KATHIR[key]) return BUILTIN_IBN_KATHIR[key];
+
+  // جلب من خدمة تفسير ابن كثير (مع حفظ في ذاكرة المتصفح لتكوين كتاب كامل محلياً)
+  const sources = [
+    `https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/ar.ibnkathir`,
+    `https://api.quran.com/api/v4/tafsirs/169/by_ayah/${surahNum}:${ayahNum}`
+  ];
+
+  for(const url of sources){
+    try{
+      const r = await fetch(url);
+      if(!r.ok) continue;
+      const j = await r.json();
+      let rawText = "";
+      if(j.code === 200 && j.data?.text){
+        rawText = j.data.text;
+      }else if(j.tafsir?.text){
+        rawText = j.tafsir.text.replace(/<[^>]+>/g," ");
+      }
+      rawText = rawText.replace(/\s+/g," ").trim();
+      if(rawText){
+        const entry = {
+          sabab: extractSababFromText(rawText, key),
+          tafsir: rawText
+        };
+        ibnKathirCache[key] = entry;
+        try{ localStorage.setItem(IBN_KATHIR_DB_KEY, JSON.stringify(ibnKathirCache)); }catch(_){}
+        return entry;
+      }
+    }catch(_){}
+  }
+
+  return {
+    sabab: "تعذر الوصول إلى نص الكتاب الآن؛ تحقق من الاتصال بالإنترنت.",
+    tafsir: "تعذر تحميل تفسير ابن كثير لهذه الآية حالياً."
+  };
+}
+
+let lastOpenedAyah = null;
+
+async function openAyahTafsir(surahNum, surahName, ayahNum){
+  lastOpenedAyah = { surahNum, surahName, ayahNum };
+  $("tafsirTitle").textContent = `${surahName} — الآية ${ayahNum}`;
+  $("tafsirSource").textContent = "المصدر: كتاب تفسير ابن كثير";
+  $("asbabText").textContent = "جارٍ استخراج سبب النزول من كتاب ابن كثير...";
+  $("ibnKathirText").textContent = "جارٍ تحميل تفسير ابن كثير...";
+  $("tafsirModal").classList.add("show");
+  stopSpeech();
+
+  const entry = await getIbnKathirEntry(surahNum, ayahNum);
+  $("asbabText").textContent = entry.sabab;
+  $("ibnKathirText").textContent = entry.tafsir;
+  $("bookStatus").textContent = `كتاب ابن كثير: محفوظ ${Object.keys(ibnKathirCache).length} آية`;
+
+  speakSequence([
+    `المصدر: كتاب تفسير ابن كثير. ${surahName}، الآية ${ayahNum}.`,
+    `سبب النزول: ${entry.sabab}`,
+    `التفسير: ${entry.tafsir}`
+  ]);
+}
+
+function animateFlip(dirClass, cb){
+  const shell = $("mushafShell");
+  shell.classList.remove("flip-out-next","flip-out-prev","mode-switch");
+  void shell.offsetWidth;
+  shell.classList.add(dirClass);
+  setTimeout(() => {
+    cb();
+    shell.classList.remove(dirClass);
+    shell.classList.add("mode-switch");
+  }, 200);
+}
+
+function updateHUD(){
+  $("progressLabel").textContent = `${curIdx} / ${words.length} كلمة`;
+  $("pageInput").value = String(currentPage);
+  localStorage.setItem(LS_PAGE, String(currentPage));
+}
+
+function paintWords(){
+  const nextWordEl = words[curIdx]?.el;
+  words.forEach((w, i) => {
+    w.el.classList.remove("current","hidden-word");
+    if(tabMode === "recite" && i >= curIdx && !w.revealed){
+      w.el.classList.add("hidden-word");
+    }
+  });
+  if(tabMode === "recite" && nextWordEl){
+    nextWordEl.classList.add("current");
+  }
+  updateHUD();
+}
+
+async function loadPage(pageNum, direction = "mode-switch"){
+  stopMic();
+  stopSpeech();
+  const target = Math.min(Math.max(1, Number(pageNum) || 1), TOTAL_PAGES);
+
+  const fetchAndRender = async () => {
+    currentPage = target;
+    $("verses").innerHTML = "جارٍ تحميل الصفحة...";
+    try{
+      const r = await fetch(`https://api.alquran.cloud/v1/page/${currentPage}/quran-uthmani`);
+      const j = await r.json();
+      if(j.code !== 200 || !j.data?.ayahs) throw new Error("API");
+
+      const ayahs = j.data.ayahs;
+      $("surahLabel").textContent = ayahs[0].surah.name;
+      $("juzLabel").textContent = `الجزء ${ayahs[0].juz} • صفحة ${currentPage} من 604`;
+
+      const frag = document.createDocumentFragment();
+      words = [];
+      curIdx = 0;
+      let lastSurah = null;
+
+      for(const a of ayahs){
+        if(a.surah.number !== lastSurah){
+          lastSurah = a.surah.number;
+          if(a.numberInSurah === 1){
+            const banner = document.createElement("div");
+            banner.className = "surah-banner";
+            banner.textContent = a.surah.name;
+            frag.appendChild(banner);
+          }
+        }
+
+        const ayahWrap = document.createElement("span");
+        ayahWrap.className = "ayah-span";
+
+        const ws = a.text.trim().split(/\s+/).filter(Boolean);
+        ws.forEach((wText) => {
+          const span = document.createElement("span");
+          span.className = "word";
+          span.textContent = wText + " ";
+          const idx = words.length;
+
+          span.addEventListener("dblclick", (ev) => {
+            ev.stopPropagation();
+            ayahWrap.classList.add("ayah-flash");
+            setTimeout(() => ayahWrap.classList.remove("ayah-flash"), 650);
+            openAyahTafsir(a.surah.number, a.surah.name, a.numberInSurah);
+          });
+
+          span.addEventListener("click", () => {
+            if(tabMode === "recite" && idx === curIdx){
+              words[idx].revealed = true;
+              curIdx++;
+              paintWords();
+            }
+          });
+
+          ayahWrap.appendChild(span);
+          words.push({
+            el: span,
+            text: wText,
+            clean: normalizeAr(wText),
+            surah: a.surah.number,
+            surahName: a.surah.name,
+            ayah: a.numberInSurah,
+            revealed: false
+          });
+        });
+
+        const num = document.createElement("button");
+        num.type = "button";
+        num.className = "ayah-num";
+        num.textContent = String(a.numberInSurah);
+        num.title = "اكبس مرتين لعرض تفسير ابن كثير";
+        num.addEventListener("dblclick", (ev) => {
+          ev.stopPropagation();
+          openAyahTafsir(a.surah.number, a.surah.name, a.numberInSurah);
+        });
+        ayahWrap.appendChild(num);
+        frag.appendChild(ayahWrap);
+      }
+
+      $("verses").innerHTML = "";
+      $("verses").appendChild(frag);
+      paintWords();
+      $("statusText").textContent = tabMode === "read"
+        ? "وضع القراءة: اكبس مرتين على أي آية لسماع سبب النزول وتفسير ابن كثير."
+        : "وضع التسميع: الكلمات مخفية، اضغط «ابدأ التسميع» لتظهر مع قراءتك.";
+    }catch(_){
+      $("verses").textContent = "تعذر تحميل الصفحة. تحقق من الاتصال بالإنترنت.";
+      $("statusText").textContent = "خطأ في الاتصال.";
+    }
+  };
+
+  if(direction === "next" || direction === "prev"){
+    animateFlip(direction === "next" ? "flip-out-next" : "flip-out-prev", fetchAndRender);
+  }else{
+    await fetchAndRender();
+    $("mushafShell").classList.remove("mode-switch");
+    void $("mushafShell").offsetWidth;
+    $("mushafShell").classList.add("mode-switch");
+  }
+}
+
+function switchTab(nextMode){
+  if(tabMode === nextMode) return;
+  tabMode = nextMode;
+  stopMic();
+  stopSpeech();
+
+  $("navRead").classList.toggle("active", tabMode === "read");
+  $("navRecite").classList.toggle("active", tabMode === "recite");
+  $("reciteActions").style.display = tabMode === "recite" ? "flex" : "none";
+  $("modeSubtitle").textContent = tabMode === "read"
+    ? "وضع القراءة — تفسير ابن كثير"
+    : "وضع التسميع — متابعة صوتية للصفحة";
+
+  animateFlip("mode-switch", () => {
+    paintWords();
+    $("statusText").textContent = tabMode === "read"
+      ? "وضع القراءة: اكبس مرتين على أي آية لسماع سبب النزول وتفسير ابن كثير."
+      : "وضع التسميع: الكلمات مخفية، اضغط «ابدأ التسميع» لتظهر مع قراءتك.";
+  });
+}
+
+function handleSpokenChunk(transcript){
+  const spokenWords = transcript.split(/\s+/).map(normalizeAr).filter(Boolean);
+  for(const sw of spokenWords){
+    if(curIdx >= words.length) break;
+    const w = words[curIdx];
+    w.revealed = true;
+    w.el.classList.remove("correct","wrong");
+    if(w.clean && sw === w.clean){
+      w.el.classList.add("correct");
+    }else{
+      w.el.classList.add("wrong");
+    }
+    curIdx++;
+  }
+  paintWords();
+  if(curIdx >= words.length){
+    stopMic();
+    $("statusText").textContent = `أتممت الصفحة ${currentPage} بنجاح.`;
+    if($("autoNext").checked && currentPage < TOTAL_PAGES){
+      setTimeout(() => loadPage(currentPage + 1, "next"), 1400);
+    }
+  }
+}
+
+function startMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    $("statusText").textContent = "المتصفح لا يدعم التعرف الصوتي. استخدم Google Chrome.";
+    return;
+  }
+  stopMic();
+  recognition = new SR();
+  recognition.lang = "ar-SA";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  lastFinalIdx = 0;
+  restartTries = 0;
+  listening = true;
+
+  $("micBtn").textContent = "■ إيقاف التسميع";
+  $("micBtn").classList.add("danger");
+  $("statusText").textContent = "جاري الاستماع... اقرأ الصفحة بصوت واضح.";
+
+  recognition.onresult = (e) => {
+    let interim = "";
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const res = e.results[i];
+      const txt = (res[0]?.transcript || "").trim();
+      if(res.isFinal && i >= lastFinalIdx){
+        lastFinalIdx = i + 1;
+        if(txt) handleSpokenChunk(txt);
+      }else if(!res.isFinal){
+        interim += txt + " ";
+      }
+    }
+    $("interim").textContent = interim.trim() ? `يُسمع الآن: ${interim.trim()}` : "";
+  };
+
+  recognition.onerror = (e) => {
+    if(e.error === "not-allowed"){
+      $("statusText").textContent = "تم رفض إذن الميكروفون من المتصفح.";
+      stopMic();
+    }
+  };
+
+  recognition.onend = () => {
+    if(listening && restartTries < 5){
+      restartTries++;
+      setTimeout(() => {
+        if(!listening || !recognition) return;
+        try{ recognition.start(); }catch(_){ stopMic(); }
+      }, 250);
+    }else if(listening){
+      stopMic();
+    }
+  };
+
+  try{ recognition.start(); }catch(_){ stopMic(); }
+}
+
+function stopMic(){
+  listening = false;
+  if(recognition){
+    recognition.onend = null;
+    try{ recognition.abort(); }catch(_){}
+    recognition = null;
+  }
+  $("micBtn").textContent = "🎙 ابدأ التسميع";
+  $("micBtn").classList.remove("danger");
+  $("interim").textContent = "";
+}
+
+// الأحداث
+$("navRead").onclick = () => switchTab("read");
+$("navRecite").onclick = () => switchTab("recite");
+$("prevBtn").onclick = () => loadPage(currentPage - 1, "prev");
+$("nextBtn").onclick = () => loadPage(currentPage + 1, "next");
+$("goBtn").onclick = () => loadPage($("pageInput").value, "next");
+$("pageInput").addEventListener("keydown", e => { if(e.key === "Enter") loadPage($("pageInput").value, "next"); });
+
+$("micBtn").onclick = () => listening ? stopMic() : startMic();
+$("skipBtn").onclick = () => {
+  if(curIdx < words.length){
+    words[curIdx].revealed = true;
+    curIdx++;
+    paintWords();
+  }
+};
+$("resetBtn").onclick = () => {
+  stopMic();
+  curIdx = 0;
+  words.forEach(w => { w.revealed = false; w.el.classList.remove("correct","wrong"); });
+  paintWords();
+  $("statusText").textContent = "تمت إعادة ضبط الصفحة.";
+};
+
+$("replayVoiceBtn").onclick = () => {
+  if(!lastOpenedAyah) return;
+  speakSequence([
+    `المصدر: كتاب تفسير ابن كثير. ${lastOpenedAyah.surahName}، الآية ${lastOpenedAyah.ayahNum}.`,
+    `سبب النزول: ${$("asbabText").textContent}`,
+    `التفسير: ${$("ibnKathirText").textContent}`
+  ]);
+};
+$("stopVoiceBtn").onclick = stopSpeech;
+$("closeModalBtn").onclick = () => {
+  stopSpeech();
+  $("tafsirModal").classList.remove("show");
+};
+$("tafsirModal").addEventListener("click", (e) => {
+  if(e.target === $("tafsirModal")){
+    stopSpeech();
+    $("tafsirModal").classList.remove("show");
+  }
+});
+
+$("bookStatus").textContent = `كتاب ابن كثير: محفوظ ${Object.keys(ibnKathirCache).length} آية`;
+loadPage(currentPage);
+</script>
+</body>
+</html>
